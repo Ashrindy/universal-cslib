@@ -8,7 +8,7 @@ namespace ucsl::resources::model::v5::reflections {
 
 	namespace impl = ucsl::resources::model::v5;
 
-	using Format = enumeration<impl::ReflectionInfo::Format, "Format", unsigned int,
+	struct Format : enumeration<impl::ReflectionInfo::Format, "Format", unsigned int,
 		fixed_option<"FLOAT1", 0x2C83A4>,
 		fixed_option<"FLOAT2", 0x2C23A5>,
 		fixed_option<"FLOAT3", 0x2A23B9>,
@@ -57,9 +57,9 @@ namespace ucsl::resources::model::v5::reflections {
 		fixed_option<"FLOAT16_2", 0x2C235F>,
 		fixed_option<"FLOAT16_4", 0x1A2360>,
 		fixed_option<"INVALID", 0xFFFFFFFF>
-	>;
+	> {};
 
-	using Method = enumeration<impl::ReflectionInfo::Method, "Method", unsigned char,
+	struct Method : enumeration<impl::ReflectionInfo::Method, "Method", unsigned char,
 		option<"NORMAL">,
 		option<"PARTIAL_U">,
 		option<"PARTIAL_V">,
@@ -67,9 +67,9 @@ namespace ucsl::resources::model::v5::reflections {
 		option<"UV">,
 		option<"LOOKUP">,
 		option<"LOOKUP_PRE_SAMPLED">
-	>;
+	> {};
 
-	using Type = enumeration<impl::ReflectionInfo::Type, "Type", unsigned char,
+	struct Type : enumeration<impl::ReflectionInfo::Type, "Type", unsigned char,
 		option<"POSITION">,
 		option<"BLEND_WEIGHT">,
 		option<"BLEND_INDICES">,
@@ -84,37 +84,41 @@ namespace ucsl::resources::model::v5::reflections {
 		option<"FOG">,
 		option<"DEPTH">,
 		option<"SAMPLE">
-	>;
+	> {};
 
-	using ReflectionInfo = structure<impl::ReflectionInfo, "ReflectionInfo", void,
+	struct ReflectionInfo : structure<impl::ReflectionInfo, "ReflectionInfo", void,
 		field<short, "index">,
 		field<unsigned short, "offset">,
 		field<Format, "format">,
 		field<Method, "method">,
 		field<Type, "type">,
 		field<unsigned char, "usageIndex">
-	>;
+	> {};
 
-	using Texture = structure<impl::Texture, "Texture", void,
+	struct Texture : structure<impl::Texture, "Texture", void,
 		field<const char*, "name">,
 		field<unsigned char, "index">
-	>;
+	> {};
 
-	using Mesh = structure<impl::Mesh, "Mesh", void,
+	inline unsigned int get_vertex_buffer_size(const unsigned int& vertexCount, const unsigned int& vertexStride) {
+		return vertexCount * vertexStride;
+	}
+
+	struct Mesh : structure<impl::Mesh, "Mesh", void,
 		field<const char*, "name">,
 		field<unsigned int, "indexCount">,
 		field<dynamic_carray<unsigned short, field_resolver<unsigned int, "indexCount">>*, "indices">,
 		field<unsigned int, "vertexCount">,
 		field<unsigned int, "vertexStride">,
-		field<dynamic_carray<unsigned char, selector_resolver<unsigned int, field_resolver<unsigned int, "vertexCount">, field_resolver<unsigned int, "vertexStride">>::impl<[](const unsigned int& vertexCount, const unsigned int& vertexStride) -> unsigned int { return vertexCount * vertexStride; }>>*, "vertexData" > ,
+		field<dynamic_carray<unsigned char, selector_resolver<unsigned int, field_resolver<unsigned int, "vertexCount">, field_resolver<unsigned int, "vertexStride">>::impl<get_vertex_buffer_size>>*, "vertexData" >,
 		field<unsigned int, "reflectionInfo">,
 		field<unsigned int, "boneIndexCount">,
 		field<dynamic_carray<unsigned char, field_resolver<unsigned int, "boneIndexCount">>*, "boneIndices">,
 		field<unsigned int, "textureCount">,
 		field<dynamic_carray<Texture*, field_resolver<unsigned int, "textureCount">>*, "textures">
-	>;
+	> {};
 
-	using MeshGroup = structure<impl::MeshGroup, "MeshGroup", void,
+	struct MeshGroup : structure<impl::MeshGroup, "MeshGroup", void,
 		field<unsigned int, "opaqueMeshCount">,
 		field<dynamic_carray<Mesh*, field_resolver<unsigned int, "opaqueMeshCount">>*, "opaqueMeshes">,
 		field<unsigned int, "transparentMeshCount">,
@@ -122,10 +126,10 @@ namespace ucsl::resources::model::v5::reflections {
 		field<unsigned int, "punchthroughMeshCount">,
 		field<dynamic_carray<Mesh*, field_resolver<unsigned int, "punchthroughMeshCount">>*, "punchthroughMeshes">,
 		field<unsigned int, "customMeshTypeCount">,
-		field<unsigned int, "customMeshTypeNames">,//dynamic_carray<const char*, field_resolver<unsigned int, "customMeshTypeCount">>*, "customMeshTypeNames">,
-		field<unsigned int, "customMeshTypeMeshCounts">,//dynamic_carray<unsigned int, field_resolver<unsigned int, "customMeshTypeCount">>*, "customMeshTypeMeshCounts">,
+		field<dynamic_carray<const char*, field_resolver<unsigned int, "customMeshTypeCount">>*, "customMeshTypeNames">,
+		field<dynamic_carray<unsigned int, field_resolver<unsigned int, "customMeshTypeCount">>*, "customMeshTypeMeshCounts">,
 		field<unsigned int, "customMeshTypeMeshes">
-	>;
+	> {};
 
 	//using MorphTarget = structure<impl::MorphTarget, "MorphTarget", void,
 	//    const char* name;
@@ -137,28 +141,28 @@ namespace ucsl::resources::model::v5::reflections {
 	//
 	//>;
 
-	using Node = structure<impl::Node, "Node", void,
+	struct Node : structure<impl::Node, "Node", void,
 		field<unsigned int, "parentIdx">,
 		field<const char*, "name">
-	>;
+	> {};
 
-	using ModelContexts = structure<impl::ModelContexts, "ModelContexts", void,
+	struct ModelContexts : structure<impl::ModelContexts, "ModelContexts", void,
 		field<unsigned int, "meshGroupCount">,
 		field<dynamic_carray<MeshGroup*, field_resolver<unsigned int, "meshGroupCount">>*, "meshGroups">,
 		field<unsigned int, "morphModelCount">,
 		field<unsigned int, "morphModels">,
 		field<unsigned int, "nodeCount">,
 		field<dynamic_carray<Node*, field_resolver<unsigned int, "nodeCount">>*, "nodes">,
-		field<unsigned int, "nodeTransforms">,//dynamic_carray<ucsl::math::Matrix34, impl::ModelContexts, [](const impl::ModelContexts& parent) -> size_t { return parent.nodeCount; }>*, "nodeTransforms">
+		field<dynamic_carray<ucsl::math::Matrix34, field_resolver<unsigned int, "nodeCount">>*, "nodeTransforms">
 		field<unsigned int, "aabb">
-	>;
+	> {};
 
-	using TerrainModelContexts = structure<impl::TerrainModelContexts, "TerrainModelContexts", void,
+	struct TerrainModelContexts : structure<impl::TerrainModelContexts, "TerrainModelContexts", void,
 		field<unsigned int, "meshGroupCount">,
 		field<dynamic_carray<MeshGroup*, field_resolver<unsigned int, "meshGroupCount">>*, "meshGroups">,
 		field<const char*, "name">,
 		field<unsigned int, "aabb">
-	>;
+	> {};
 }
 
 namespace simplerfl {
